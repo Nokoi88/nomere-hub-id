@@ -1,0 +1,13 @@
+
+name = "nomere-hub-id"
+main = "src/index.js"
+compatibility_date = "2026-12-12"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nomere-hub-db"
+database_id = "GANTI_DENGAN_DATABASE_ID_KAMU"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
