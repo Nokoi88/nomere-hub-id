@@ -215,7 +215,50 @@ const handle = async (request, env) => {
 
     return json({ deposits: rows.results });
   }
+if (method === "POST" && path === "/api/admin/bootstrap") {
+  if (!env.ADMIN_BOOTSTRAP_KEY) {
+    return json({ error: "Kunci bootstrap belum dipasang." }, 503);
+  }
 
+  const suppliedKey = request.headers.get("x-admin-bootstrap-key");
+  if (suppliedKey !== env.ADMIN_BOOTSTRAP_KEY) {
+    return json({ error: "Kunci bootstrap salah." }, 403);
+  }
+
+  const body = await request.json();
+  const name = String(body.name || "").trim();
+  const phone = String(body.phone || "").trim();
+  const password = String(body.password || "");
+
+  if (!name || name.length > 80)
+    return json({ error: "Nama admin tidak valid." }, 400);
+
+  if (!/^08[0-9]{8,11}$/.test(phone))
+    return json({ error: "Nomor HP tidak valid." }, 400);
+
+  if (password.length < 14)
+    return json({ error: "Password admin minimal 14 karakter." }, 400);
+
+  const saved = await makePassword(password);
+
+  const result = await env.DB.prepare(`
+    INSERT INTO users (name, phone, password_hash, role)
+    SELECT ?, ?, ?, 'admin'
+    WHERE NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin')
+      AND NOT EXISTS (SELECT 1 FROM users WHERE phone = ?)
+  `).bind(name, phone, saved, phone).run();
+
+  if (result.meta.changes !== 1) {
+    return json({
+      error: "Admin sudah ada atau nomor HP sudah digunakan."
+    }, 409);
+  }
+
+  return json({
+    success: true,
+    message: "Admin pertama berhasil dibuat."
+  }, 201);
+}
   if (path.startsWith("/api/admin/")) {
     const admin = await requireAdmin(request, env);
     if (!admin) return json({ error: "Akses admin ditolak." }, 403);
