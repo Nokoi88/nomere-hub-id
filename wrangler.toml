@@ -6,7 +6,7 @@ compatibility_date = "2026-12-12"
 [[d1_databases]]
 binding = "DB"
 database_name = "nomere-hub-db"
-database_id = "GANTI_DENGAN_DATABASE_ID_KAMU"
+database_id = "4b1d32f9-3517-4732-9109-38d2406bfcff"
 
 [assets]
 directory = "./public"
